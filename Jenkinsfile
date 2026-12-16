@@ -5,6 +5,7 @@ pipeline {
     environment {
         REGISTRY = "localhost:5000"
         IMAGE_NAME = "student-demo-app"
+        DOCKER = "C:\\Users\\shivu\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
     }
 
     stages {
@@ -23,26 +24,25 @@ pipeline {
 
         stage('3. Build & Tag Docker Image') {
             steps {
-                echo "Building Docker image..."
-                bat "docker build -t ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} -t ${REGISTRY}/${IMAGE_NAME}:latest ."
+                bat '"%DOCKER%" --version'
+                bat '"%DOCKER%" build -t %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER% -t %REGISTRY%/%IMAGE_NAME%:latest .'
             }
         }
 
         stage('4. Push Image to Registry') {
             steps {
-                echo "Pushing images to local registry..."
-                bat "docker push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
-                bat "docker push ${REGISTRY}/${IMAGE_NAME}:latest"
+                bat '"%DOCKER%" push %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER%'
+                bat '"%DOCKER%" push %REGISTRY%/%IMAGE_NAME%:latest'
             }
         }
     }
 
     post {
         success {
-            echo "Pipeline succeeded! Docker image pushed successfully."
+            echo "Pipeline succeeded! Image pushed successfully."
         }
         failure {
-            echo "Pipeline failed. Check the console output."
+            echo "Pipeline failed. Check Console Output."
         }
     }
 }
